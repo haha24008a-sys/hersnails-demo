@@ -152,14 +152,17 @@ form.addEventListener("submit", (e) => {
   if (!name) return (err.textContent = "Add your name so Christine knows who's coming.");
   if (!/^[89]\d{7}$/.test(ph)) return (err.textContent = "Enter an 8-digit Singapore mobile starting with 8 or 9.");
   err.textContent = "";
-  try { localStorage.setItem("hn-me", JSON.stringify({ name, phone: ph })); } catch {}
   const s = find(sel.value), when = `${fmtD(days[day])}, ${SLOTS[slot]}`, ref = "HN-" + Math.floor(1000 + Math.random() * 9000);
-  const note = form.note.value.trim();
-  const msg = `Hi Christine, I'd like to book:\n${s.name}\n${when}\nName: ${name}\nMobile: ${ph}${note ? "\nInspo: " + note : ""}\nRef: ${ref}`;
+  const note = form.note.value.trim(), convo = $(".chips [aria-checked=true]").dataset.c;
+  const bd = form.bday.value ? new Date(form.bday.value + "T00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short" }) : "";
+  try { localStorage.setItem("hn-me", JSON.stringify({ name, phone: ph, bday: form.bday.value })); } catch {}
+  const msg = `Hi Christine, I'd like to book:\n${s.name}\n${when}\nName: ${name}\nMobile: ${ph}` +
+    (note ? "\nInspo: " + note : "") + (pics.length ? `\nInspo photos: ${pics.length} (sending in this chat)` : "") +
+    (bd ? "\nBirthday: " + bd : "") + "\nDuring the appointment: " + convo + `\nRef: ${ref}`;
   $("#doneRef").textContent = ref;
   $("#doneTxt").textContent = `${s.name}, ${when}`;
   $("#b1").textContent = msg;
-  $("#b2").textContent = `Hi ${name.split(" ")[0]}! You're booked for ${s.name} on ${when}. See you at the studio ✨`;
+  $("#b2").textContent = `Hi ${name.split(" ")[0]}! You're booked for ${s.name} on ${when}. See you at the studio ✨${convo.startsWith("Quiet") ? " I'll keep it a quiet, relaxing session for you." : ""}${bd ? " We'll also send you a little birthday treat in " + bd.split(" ")[1] + "." : ""}`;
   $("#b3").textContent = `Reminder: your appointment is tomorrow at ${SLOTS[slot]}. Reply 1 to confirm or 2 to reschedule.`;
   $("#doneWa").href = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
   form.hidden = true; $("#done").hidden = false;
@@ -168,6 +171,24 @@ form.addEventListener("submit", (e) => {
   [0, 1, 2, 3].forEach((k) => setTimeout(() => { fl[k].classList.add("on"); if (bubs[k]) bubs[k].classList.add("show"); }, reduce ? 0 : 500 + k * 900));
 });
 $("#again").addEventListener("click", () => { $("#done").hidden = true; form.hidden = false; slot = null; renderSlots(); });
+
+// inspo photos: picked from the phone camera roll, previewed here; nothing is uploaded anywhere
+let pics = [];
+function renderThumbs() {
+  $("#thumbs").innerHTML = pics.map((f, i) => `<figure><img src="${URL.createObjectURL(f)}" alt="Inspo photo ${i + 1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i + 1}">×</button></figure>`).join("");
+}
+$("#inspo").addEventListener("change", (e) => { pics = [...pics, ...e.target.files].filter((f) => f.type.startsWith("image/")).slice(0, 5); e.target.value = ""; renderThumbs(); });
+$("#thumbs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { pics.splice(+b.dataset.i, 1); renderThumbs(); } });
+// on phones, share the photos + booking text straight into WhatsApp; elsewhere open the chat and attach them there
+$("#doneWa").addEventListener("click", async (e) => {
+  if (!pics.length || !navigator.canShare?.({ files: pics })) return;
+  e.preventDefault();
+  try { await navigator.share({ files: pics, text: $("#b1").textContent }); } catch { open($("#doneWa").href, "_blank", "noopener"); }
+});
+
+// chatty or quiet appointment
+$$(".chips button").forEach((b) => b.addEventListener("click", () => $$(".chips button").forEach((o) => o.setAttribute("aria-checked", o === b))));
+try { const me = JSON.parse(localStorage.getItem("hn-me") || "{}"); if (me.bday) form.bday.value = me.bday; } catch {}
 
 // card titles run up the side in one line; shrink any that would overflow the card
 function fitTitles() {

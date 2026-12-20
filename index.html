@@ -13,7 +13,7 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NailSalon","name":"Hers Nails","telephone":"+6596966645","address":{"@type":"PostalAddress","streetAddress":"847 Woodlands Street 82","postalCode":"730847","addressCountry":"SG"},"sameAs":["https://www.instagram.com/hersnails"],"aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"90"}}</script>
 </head>
 <body>
@@ -131,6 +131,21 @@
       <fieldset><legend>Time</legend><div class="slots" id="slots"></div></fieldset>
       <div class="two"><label>Name<input name="name" autocomplete="name" required></label><label>Mobile<input name="phone" inputmode="numeric" autocomplete="tel" placeholder="8 digits" required></label></div>
       <label>Inspo or notes (optional)<input name="note" placeholder="e.g. lilac chrome, short almond"></label>
+      <div class="upload">
+        <span class="lab">Inspo photos (optional)</span>
+        <label class="drop" for="inspo"><span class="plus" aria-hidden="true">+</span><span>Add photos from your phone or gallery</span></label>
+        <input type="file" id="inspo" name="inspo" accept="image/*" multiple class="sr">
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div class="two">
+        <label>Birthday (optional)<input type="date" name="bday" max="2015-12-31"></label>
+        <fieldset class="convo"><legend>During your appointment</legend>
+          <div class="chips" role="radiogroup" aria-label="Conversation preference">
+            <button type="button" role="radio" aria-checked="true" data-c="Happy to chat">Happy to chat</button>
+            <button type="button" role="radio" aria-checked="false" data-c="Quiet time please">Quiet time</button>
+          </div>
+        </fieldset>
+      </div>
       <p class="err" id="err" role="alert"></p>
       <div class="row"><span class="est" id="est"></span><button class="pill solid" type="submit">Request booking</button></div>
     </form>
@@ -181,6 +196,6 @@
     </div>
   </div>
 </dialog>
-<script src="main.js?v=15"></script>
+<script src="main.js?v=16"></script>
 </body>
 </html>
